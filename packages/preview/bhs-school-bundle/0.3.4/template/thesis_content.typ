@@ -1,5 +1,5 @@
 // dieser Import ist nur für set-responsible notwendig und kann auch ganz am Ende hinzugefügt werden
-#import "@preview/bhs-school-bundle:0.3.3": *
+#import "@preview/bhs-school-bundle:0.3.4": *
 
 #set-responsible([Claudio Landerer])
 
@@ -718,4 +718,4 @@ Es folgt ein wenig Fülltext: #lorem(200)
 <anhang-section>
 Testtext
 
-#bibliography("./Literatur_Verzeichnis.biblatex.bib", style: "harvard-cite-them-right")
+#bibliography(("Literaturverzeichnis_Beispielkapitel.biblatex.bib","Literaturverzeichnis_overwrite.bib"), style: "harvard-cite-them-right")
