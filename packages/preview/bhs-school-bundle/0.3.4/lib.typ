@@ -299,7 +299,7 @@
             Verantwortlich fur den Inhalt: #responsible
           ]
         },
-        [Seite #counter(page).display("1 / 1")],
+        [Seite #counter(page).display("1/1", both: true)],
       )
     ],
   )
@@ -400,7 +400,7 @@
             Verantwortlich fur den Inhalt: #responsible
           ]
         },
-        [Seite #counter(page).display("1 / 1")],
+        [Seite #counter(page).display("1/1", both: true)],
       )
     ],
   )
