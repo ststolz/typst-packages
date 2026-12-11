@@ -58,6 +58,119 @@
   if value == _responsible_unset { default } else { value }
 }
 
+// ── Gemeinsame Bausteine ──────────────────────────────────────────────────────
+
+// auto → Beispiel-Logo, none → nichts anzeigen, sonst den übergebenen Inhalt
+#let _logo-row(project-partner-logo, school-logo) = {
+  let partner = if project-partner-logo == auto {
+    image("template/typst_media/logos/Logo_Projektpartner.png")
+  } else { project-partner-logo }
+  let school = if school-logo == auto {
+    image("template/typst_media/logos/Logo_Schule.png")
+  } else { school-logo }
+  let cell(logo) = if logo == none { [] } else {
+    set image(height: 2.2cm)
+    logo
+  }
+
+  grid(
+    columns: (auto, 1fr),
+    align: (left, right),
+    column-gutter: 1.5cm,
+    cell(partner),
+    cell(school),
+  )
+}
+
+// Gemeinsame Seiten-/Textformatierung für Bericht und Diplomarbeit.
+//   front – Inhalt ohne Kopf-/Fußzeile (z. B. Titelseite und Verzeichnisse der Diplomarbeit)
+//   intro – Inhalt, der bereits Kopf-/Fußzeile hat (z. B. Titelseite des Berichts)
+#let _base(
+  cols: 1,
+  margin: (x: 1.25in, y: 1.25in),
+  paper: "a4",
+  lang: "de",
+  region: "AT",
+  font: none,
+  fontsize: 12.5pt,
+  sectionnumbering: none,
+  responsible-default: none,
+  chapter-pagebreak: false,
+  header: none,
+  front: none,
+  intro: none,
+  doc,
+) = {
+  show raw.where(lang: "mermaid"): it => mermaid(it.text)
+
+  show terms: it => {
+    it.children
+      .map(child => [
+        #strong[#child.term]
+        #block(inset: (left: 1.5em, top: -0.4em))[#child.description]
+      ])
+      .join()
+  }
+
+  set page(paper: paper, margin: margin, footer: none)
+  set par(
+    justify: true,
+    leading: 0.7em,
+    spacing: 1.2em,
+    first-line-indent: 0pt,
+  )
+  show table: set par(justify: false)
+
+  // if font == none {
+  //   set text(lang: lang, region: region, size: fontsize)
+  // } else {
+  //   set text(lang: lang, region: region, font: font, size: fontsize)
+  // }
+
+  set text(lang: lang, region: region, size: fontsize)
+  set text(font: font) if font != none
+
+  set list(spacing: 1em, indent: 0.5em)
+  set enum(spacing: 1em, indent: 0.5em)
+
+  set heading(numbering: sectionnumbering)
+  show heading: it => {
+    // pagebreak must stay outside the block, otherwise it lands inside a container and errors
+    if chapter-pagebreak and it.level == 1 { pagebreak(weak: true) }
+    let above-spacing = if it.level == 1 { 2.4em } else if it.level == 2 { 1.8em } else { 1.4em }
+    let below-spacing = if it.level == 1 { 1.2em } else { 0.8em }
+    block(above: above-spacing, below: below-spacing, sticky: true, it)
+  }
+  show figure.where(kind: "listing"): set block(breakable: true)
+  show figure.where(kind: image): set figure(placement: auto)
+  show figure.where(kind: table): set figure(placement: auto)
+  show bibliography: set bibliography(title: [Literaturverzeichnis])
+
+  front
+
+  set page(
+    header: header,
+    footer: context [
+      #set text(size: 9pt)
+      #let responsible = _current_responsible(responsible-default)
+      #grid(
+        columns: (1fr, auto),
+        column-gutter: 1em,
+        if responsible-default != none and responsible != none {
+          [
+            Verantwortlich fur den Inhalt: #responsible
+          ]
+        },
+        [Seite #counter(page).display("1/1", both: true)],
+      )
+    ],
+  )
+
+  intro
+
+  if cols == 1 { doc } else { columns(cols, doc) }
+}
+
 // ── Interne Template-Funktion ─────────────────────────────────────────────────
 
 #let _diplomarbeit(
@@ -94,79 +207,10 @@
   //   Handelsakademie und Handelsschule Imst
   // ]
 
-  show raw.where(lang: "mermaid"): it => mermaid(it.text)
-
-  show terms: it => {
-    it.children
-      .map(child => [
-        #strong[#child.term]
-        #block(inset: (left: 1.5em, top: -0.4em))[#child.description]
-      ])
-      .join()
-  }
-
-  set page(paper: paper, margin: margin, footer: none)
-  set par(
-    justify: true,
-    leading: 0.7em,
-    spacing: 1.2em,
-    first-line-indent: 0pt,
-  )
-  show table: set par(justify: false)
-
-  // if font == none {
-  //   set text(lang: lang, region: region, size: fontsize)
-  // } else {
-  //   set text(lang: lang, region: region, font: font, size: fontsize)
-  // }
-
-  set text(lang: lang, region: region, size: fontsize)
-  set text(font: font) if font != none
-
-  set list(spacing: 1em, indent: 0.5em)
-  set enum(spacing: 1em, indent: 0.5em)
-
-  set heading(numbering: sectionnumbering)
-  show heading: it => {
-    // pagebreak must stay outside the block, otherwise it lands inside a container and errors
-    if it.level == 1 { pagebreak(weak: true) }
-    let above-spacing = if it.level == 1 { 2.4em } else if it.level == 2 { 1.8em } else { 1.4em }
-    let below-spacing = if it.level == 1 { 1.2em } else { 0.8em }
-    block(above: above-spacing, below: below-spacing, sticky: true, it)
-  }
-  show figure.where(kind: "listing"): set block(breakable: true)
-  show figure.where(kind: image): set figure(placement: auto)
-  show figure.where(kind: table): set figure(placement: auto)
-  show bibliography: set bibliography(title: [Literaturverzeichnis])
-
   // ── Titelseite ──────────────────────────────────────────────────────────────
-  if title != none {
-    let school_logo_final = if school-logo == auto {
-        image("template/typst_media/logos/Logo_Schule.png")
-    } else { school-logo }
-
-    let project_partner_logo_final = if project-partner-logo == auto {
-        image("template/typst_media/logos/Logo_Projektpartner.png")
-    } else { project-partner-logo }
-
+  let front = if title != none {
     align(center)[
-      #grid(
-        columns: (auto, 1fr),
-        align: (left, right),
-        column-gutter: 1.5cm,
-        [
-          #if project_partner_logo_final != none [
-            #set image(height: 2.2cm)
-            #project_partner_logo_final
-          ]
-        ],
-        [
-          #if school_logo_final != none [
-            #set image(height: 2.2cm)
-            #school_logo_final
-          ]
-        ]
-      )
+      #_logo-row(project-partner-logo, school-logo)
       #v(1.2cm)
       #text(weight: "semibold", size: 1.05em)[#projecttype]
       #v(0.5cm)
@@ -278,7 +322,7 @@
     pagebreak()
   }
 
-  if abstract != none {
+  let abstract-block = if abstract != none {
     block(inset: 2em)[
       #text(weight: "semibold")[Abstract] #h(1em) #abstract
     ]
@@ -286,25 +330,21 @@
 
   let header_fallback = if title == none { [Projektarbeit] } else { title }
 
-  set page(
-    header: [#running-header(fallback: header_fallback)],
-    footer: context [
-      #set text(size: 9pt)
-      #let responsible = _current_responsible(responsible-default)
-      #grid(
-        columns: (1fr, auto),
-        column-gutter: 1em,
-        if responsible-default != none and responsible != none {
-          [          
-            Verantwortlich fur den Inhalt: #responsible
-          ]
-        },
-        [Seite #counter(page).display("1/1", both: true)],
-      )
-    ],
+  _base(
+    cols: cols,
+    margin: margin,
+    paper: paper,
+    lang: lang,
+    region: region,
+    font: font,
+    fontsize: fontsize,
+    sectionnumbering: sectionnumbering,
+    responsible-default: responsible-default,
+    chapter-pagebreak: true,
+    header: running-header(fallback: header_fallback),
+    front: { front; abstract-block },
+    doc,
   )
-
-  if cols == 1 { doc } else { columns(cols, doc) }
 }
 
 #let report(
@@ -342,95 +382,10 @@
   //   IT-KOLLEG IMST
   // ]
 
-  show raw.where(lang: "mermaid"): it => mermaid(it.text)
-
-  show terms: it => {
-    it.children
-      .map(child => [
-        #strong[#child.term]
-        #block(inset: (left: 1.5em, top: -0.4em))[#child.description]
-      ])
-      .join()
-  }
-
-  set page(paper: paper, margin: margin, footer: none)
-  set par(
-    justify: true,
-    leading: 0.7em,
-    spacing: 1.2em,
-    first-line-indent: 0pt,
-  )
-  show table: set par(justify: false)
-
-  // if font == none {
-  //   set text(lang: lang, region: region, size: fontsize)
-  // } else {
-  //   set text(lang: lang, region: region, font: font, size: fontsize)
-  // }
-
-  set text(lang: lang, region: region, size: fontsize)
-  set text(font: font) if font != none
-
-  set list(spacing: 1em, indent: 0.5em)
-  set enum(spacing: 1em, indent: 0.5em)
-
-  set heading(numbering: sectionnumbering)
-  show heading: it => {
-    let above-spacing = if it.level == 1 { 2.4em } else if it.level == 2 { 1.8em } else { 1.4em }
-    let below-spacing = if it.level == 1 { 1.2em } else { 0.8em }
-    block(above: above-spacing, below: below-spacing, sticky: true, it)
-  }
-  show figure.where(kind: "listing"): set block(breakable: true)
-  show figure.where(kind: image): set figure(placement: auto)
-  show figure.where(kind: table): set figure(placement: auto)
-  show bibliography: set bibliography(title: [Literaturverzeichnis])
-
-  let header_fallback = if title == none { [Projektarbeit] } else { title }
-
-  set page(
-    // header: [#running-header(fallback: header_fallback)],
-    footer: context [
-      #set text(size: 9pt)
-      #let responsible = _current_responsible(responsible-default)
-      #grid(
-        columns: (1fr, auto),
-        column-gutter: 1em,
-        if responsible-default != none and responsible != none {
-          [
-            Verantwortlich fur den Inhalt: #responsible
-          ]
-        },
-        [Seite #counter(page).display("1/1", both: true)],
-      )
-    ],
-  )
-
   // ── Titelseite ──────────────────────────────────────────────────────────────
-  if title != none {
-    let school_logo_final = if school-logo == auto {
-        image("template/typst_media/logos/Logo_Schule.png")
-    } else { school-logo }
-
-    let project_partner_logo_final = project-partner-logo
-
+  let title-page = if title != none {
     align(left)[
-      #grid(
-        columns: (auto, 1fr),
-        align: (left, right),
-        column-gutter: 1.5cm,
-        [
-          #if project_partner_logo_final != none [
-            #set image(height: 2.2cm)
-            #project_partner_logo_final
-          ]
-        ],
-        [
-          #if school_logo_final != none [
-            #set image(height: 2.2cm)
-            #school_logo_final
-          ]
-        ]
-      )
+      #_logo-row(project-partner-logo, school-logo)
       #v(0.0cm)
       #text(weight: "semibold", size: 1.55em)[#projecttype]
       #v(0.0cm)
@@ -455,7 +410,7 @@
     
   }
 
-  if kurzfassung-text != none {
+  let kurzfassung = if kurzfassung-text != none {
     v(2em) 
     pad(
       x: 1.5cm, 
@@ -464,7 +419,19 @@
     v(2em) 
   }
 
-  if cols == 1 { doc } else { columns(cols, doc) }
+  _base(
+    cols: cols,
+    margin: margin,
+    paper: paper,
+    lang: lang,
+    region: region,
+    font: font,
+    fontsize: fontsize,
+    sectionnumbering: sectionnumbering,
+    responsible-default: responsible-default,
+    intro: { title-page; kurzfassung },
+    doc,
+  )
 }
 
 // ── Öffentliche Template-Funktionen ──────────────────────────────────────────
