@@ -294,7 +294,7 @@
       #grid(
         columns: (1fr, auto),
         column-gutter: 1em,
-        if responsible != none {
+        if responsible-default != none and responsible != none {
           [          
             Verantwortlich fur den Inhalt: #responsible
           ]
@@ -395,7 +395,7 @@
       #grid(
         columns: (1fr, auto),
         column-gutter: 1em,
-        if responsible != none {
+        if responsible-default != none and responsible != none {
           [
             Verantwortlich fur den Inhalt: #responsible
           ]
