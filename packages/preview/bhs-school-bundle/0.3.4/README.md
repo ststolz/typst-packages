@@ -124,11 +124,11 @@ This options are set by default in the template and can be overridden if needed:
 
 ### Letter options
 
-The letter follows DIN 5008 form B (address field at 45 mm, information block at 125 mm, subject at 98.46 mm, fold and punch marks). It shares `title` (used as subject line), `author` (name below the closing), `location`, `date`, `lang`, `region`, `font`, `fontsize` (default: 11pt), `project-partner-logo` and `school-logo` with the other templates. `project-partner-logo` is shown at the left and `school-logo` at the right of the letterhead; both follow the same rules as for the report (project partner only when explicitly set, school logo falls back to the example).
+The letter follows DIN 5008 form B (letterhead above 45 mm, address field at 45 mm, information block at 125 mm, subject at 98.46 mm, fold and punch marks). It shares `title` (used as subject line), `author` (name below the closing), `location`, `date`, `lang`, `region`, `font`, `fontsize` (default: 11pt), `project-partner-logo` and `school-logo` with the other templates. In the letterhead, `project-partner-logo` is shown at the left and `school-logo` at the right above the sender block; both follow the same rules as for the report (project partner only when explicitly set, school logo falls back to the example). `location` and `date` are shown right-aligned below the address field.
 
 - `recipient` (array of lines, content or `none`): Recipient address
-- `sender` (array of lines, content or `none`): Return address line above the recipient address
-- `info` (dictionary or `none`): Entries of the information block, e.g. `("Ihr Zeichen": "SO/2026")`; the date is appended automatically (about 6 entries fit)
+- `sender` (array of lines, content or `none`): Sender address, shown right-aligned in the letterhead below the logo and as a single underlined line (separated by ` | `) above the recipient address (up to 5 lines fit)
+- `info` (dictionary or `none`): Entries of the information block, e.g. `("Ihr Zeichen": "SO/2026")` (about 4 entries fit above the date)
 - `salutation` (content or `none`): Salutation (default: "Sehr geehrte Damen und Herren,")
 - `closing` (content or `none`): Closing phrase (default: "Mit freundlichen Grüßen")
 - `signature` (content or `none`): Signature shown between closing and `author`, e.g. `image("signature.png", height: 1.5cm)`; space is left free if omitted

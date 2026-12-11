@@ -63,26 +63,24 @@
 // ── Gemeinsame Bausteine ──────────────────────────────────────────────────────
 
 // auto → Beispiel-Logo, none → nichts anzeigen, sonst den übergebenen Inhalt
-#let _logo-row(project-partner-logo, school-logo) = {
-  let partner = if project-partner-logo == auto {
-    image("template/typst_media/logos/Logo_Projektpartner.png")
-  } else { project-partner-logo }
-  let school = if school-logo == auto {
-    image("template/typst_media/logos/Logo_Schule.png")
-  } else { school-logo }
-  let cell(logo) = if logo == none { [] } else {
-    set image(height: 2.2cm)
+#let _logo(value, example, height: 2.2cm) = {
+  let logo = if value == auto { image(example) } else { value }
+  if logo == none { [] } else {
+    set image(height: height)
     logo
   }
-
-  grid(
-    columns: (auto, 1fr),
-    align: (left, right),
-    column-gutter: 1.5cm,
-    cell(partner),
-    cell(school),
-  )
 }
+
+#let _partner-logo(value, height: 2.2cm) = _logo(value, "template/typst_media/logos/Logo_Projektpartner.png", height: height)
+#let _school-logo(value, height: 2.2cm) = _logo(value, "template/typst_media/logos/Logo_Schule.png", height: height)
+
+#let _logo-row(project-partner-logo, school-logo) = grid(
+  columns: (auto, 1fr),
+  align: (left, right),
+  column-gutter: 1.5cm,
+  _partner-logo(project-partner-logo),
+  _school-logo(school-logo),
+)
 
 // Gemeinsame Seiten-/Textformatierung für Bericht, Diplomarbeit und Brief.
 //   front      – Inhalt ohne Kopf-/Fußzeile (z. B. Titelseite und Verzeichnisse der Diplomarbeit)
@@ -474,21 +472,25 @@
   school-logo: auto,
   doc,
 ) = {
-  // Absenderzeile (Rücksendeangabe) im Anschriftfeld
+  // Absenderzeile (Rücksendeangabe) über der Anschrift, einzeilig und serifenlos
   let return-line = if sender == none { none } else {
-    let text-value = if type(sender) == array { sender.join(", ") } else { sender }
-    text(size: 7.5pt)[#underline(text-value)]
+    let text-value = if type(sender) == array { sender.join([ | ]) } else { sender }
+    text(size: 7.5pt, font: ("Nimbus Sans", "Liberation Sans", "DejaVu Sans"))[#underline(text-value)]
   }
 
-  // Informationsblock: Einträge aus `info` und zuletzt das Datum
+  // Absenderblock oben rechts, darüber das Schullogo
+  let sender-block = if sender == none { [] } else {
+    set par(leading: 0.45em)
+    set text(size: 10pt)
+    align(right, _lines(sender))
+  }
+
+  // Informationsblock (Bezugszeichen) mit dem Datum rechtsbündig am unteren Ende
   let info-entry(key, value) = [#text(size: 7pt, weight: "semibold")[#key] \ #value]
   let info-entries = if info == none { () } else {
     info.pairs().map(((key, value)) => info-entry(key, value))
   }
-  if date != none {
-    let date-line = if location != none [#location, #date] else [#date]
-    info-entries.push(info-entry("Datum", date-line))
-  }
+  let date-line = if date == none { none } else if location != none [#location, #date] else [#date]
 
   let background = context {
     if fold-marks {
@@ -497,13 +499,26 @@
       place(top + left, dy: 210mm, line(length: 5mm, stroke: 0.25pt))
     }
     if here().page() == 1 {
-      place(top + left, dx: 25mm, dy: 10mm, block(width: 165mm, _logo-row(project-partner-logo, school-logo)))
+      place(top + left, dx: 20mm, dy: 8mm, block(width: 170mm, grid(
+        columns: (auto, 1fr),
+        align: top,
+        column-gutter: 1.5cm,
+        _partner-logo(project-partner-logo, height: 1.5cm),
+        stack(
+          spacing: 2mm,
+          align(right, _school-logo(school-logo, height: 1.5cm)),
+          sender-block,
+        ),
+      )))
       place(top + left, dx: 20mm, dy: 47mm, block(width: 85mm, return-line))
       place(top + left, dx: 20mm, dy: 62.7mm, block(width: 85mm, height: 27.3mm, _lines(recipient)))
-      place(top + left, dx: 125mm, dy: 50mm, block(width: 75mm, {
-        set text(size: 9pt)
-        set par(leading: 0.4em)
-        stack(spacing: 0.6em, ..info-entries)
+      place(top + left, dx: 125mm, dy: 50mm, block(width: 65mm, height: 42mm, {
+        if info-entries.len() > 0 {
+          set text(size: 9pt)
+          set par(leading: 0.4em)
+          stack(spacing: 0.6em, ..info-entries)
+        }
+        if date-line != none { place(bottom + right, date-line) }
       }))
     }
   }
