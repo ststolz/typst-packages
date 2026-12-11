@@ -31,26 +31,31 @@
   let left_text = if chapter == none { fallback } else { chapter }
   let right_text = if section == none { left_text } else { section }
 
-  set text(size: 9pt)
-  stack(
-    spacing: 2pt,
-    grid(
-      columns: (1fr, 1fr),
-      column-gutter: 1em,
-      [#left_text],
-      [#align(end)[#right_text]],
-    ),
-    line(length: 100%),
-  )
+  if chapter == none and fallback == none {
+    none
+  } else {
+    set text(size: 9pt)
+    stack(
+      spacing: 2pt,
+      grid(
+        columns: (1fr, 1fr),
+        column-gutter: 1em,
+        [#left_text],
+        [#align(end)[#right_text]],
+      ),
+      line(length: 100%),
+    )
+  }
 }
 
 #let _responsible_key = "hak-imst.responsible"
+#let _responsible_unset = auto
 
-#let set-responsible(name) = state(_responsible_key, none).update(_ => name)
+#let set-responsible(name) = state(_responsible_key, _responsible_unset).update(_ => name)
 
 #let _current_responsible(default) = context {
-  let value = state(_responsible_key, none).get()
-  if value == none { default } else { value }
+  let value = state(_responsible_key, _responsible_unset).get()
+  if value == _responsible_unset { default } else { value }
 }
 
 // ── Interne Template-Funktion ─────────────────────────────────────────────────
@@ -79,8 +84,8 @@
   vorwort-text: [Hinweise, wie das bearbeitete Thema gefunden wurde, sowie Danksagungen fur Betreuung und Unterstutzung.],
   kurzfassung-text: [Kurzbeschreibung von Aufgabenstellung und Problemlosung.],
   abstract-text: [Englische Version der Kurzfassung.],
-  project-partner-logo: none,
-  school-logo: none,
+  project-partner-logo: auto,
+  school-logo: auto,
   doc,
 ) = {
   // "hak" im Fließtext → Logo + vollständiger Name
@@ -136,17 +141,13 @@
 
   // ── Titelseite ──────────────────────────────────────────────────────────────
   if title != none {
-    let school_logo_final = if school-logo != none {
-        school-logo
-    } else {
+    let school_logo_final = if school-logo == auto {
         image("template/typst_media/logos/Logo_Schule.png")
-    }
+    } else { school-logo }
 
-    let project_partner_logo_final = if project-partner-logo != none {
-        project-partner-logo
-    } else {
+    let project_partner_logo_final = if project-partner-logo == auto {
         image("template/typst_media/logos/Logo_Projektpartner.png")
-    }    
+    } else { project-partner-logo }
 
     align(center)[
       #grid(
@@ -154,12 +155,16 @@
         align: (left, right),
         column-gutter: 1.5cm,
         [
-          #set image(height: 2.2cm)
-          #project_partner_logo_final
+          #if project_partner_logo_final != none [
+            #set image(height: 2.2cm)
+            #project_partner_logo_final
+          ]
         ],
         [
-          #set image(height: 2.2cm)
-          #school_logo_final
+          #if school_logo_final != none [
+            #set image(height: 2.2cm)
+            #school_logo_final
+          ]
         ]
       )
       #v(1.2cm)
@@ -285,12 +290,13 @@
     header: [#running-header(fallback: header_fallback)],
     footer: context [
       #set text(size: 9pt)
+      #let responsible = _current_responsible(responsible-default)
       #grid(
         columns: (1fr, auto),
         column-gutter: 1em,
-        if responsible-default != none {
+        if responsible != none {
           [          
-            Verantwortlich fur den Inhalt: #_current_responsible(responsible-default)
+            Verantwortlich fur den Inhalt: #responsible
           ]
         },
         [Seite #counter(page).display("1 / 1")],
@@ -320,7 +326,7 @@
   sectionnumbering: none,
   responsible-default: none,
   project-partner-logo: none,
-  school-logo: none, 
+  school-logo: auto,
   doc,
 ) = {  
 
@@ -385,12 +391,13 @@
     // header: [#running-header(fallback: header_fallback)],
     footer: context [
       #set text(size: 9pt)
+      #let responsible = _current_responsible(responsible-default)
       #grid(
         columns: (1fr, auto),
         column-gutter: 1em,
-        if responsible-default != none {
+        if responsible != none {
           [
-            Verantwortlich fur den Inhalt: #_current_responsible(responsible-default)
+            Verantwortlich fur den Inhalt: #responsible
           ]
         },
         [Seite #counter(page).display("1 / 1")],
@@ -400,17 +407,11 @@
 
   // ── Titelseite ──────────────────────────────────────────────────────────────
   if title != none {
-    let school_logo_final = if school-logo != none {
-        school-logo
-    } else {
+    let school_logo_final = if school-logo == auto {
         image("template/typst_media/logos/Logo_Schule.png")
-    }
+    } else { school-logo }
 
-    let project_partner_logo_final = if project-partner-logo != none {
-        project-partner-logo
-    } else {
-        image("template/typst_media/logos/Logo_Projektpartner.png")
-    }    
+    let project_partner_logo_final = project-partner-logo
 
     align(left)[
       #grid(
@@ -418,11 +419,16 @@
         align: (left, right),
         column-gutter: 1.5cm,
         [
-          
+          #if project_partner_logo_final != none [
+            #set image(height: 2.2cm)
+            #project_partner_logo_final
+          ]
         ],
         [
-          #set image(height: 2.2cm)
-          #school_logo_final
+          #if school_logo_final != none [
+            #set image(height: 2.2cm)
+            #school_logo_final
+          ]
         ]
       )
       #v(0.0cm)

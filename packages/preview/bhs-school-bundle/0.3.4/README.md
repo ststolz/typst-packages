@@ -84,8 +84,8 @@ Both use the same named parameters and are configured through `#show: ...with(..
 - `kurzfassung-text` (content or `none`): German abstract
 - `abstract-text` (content or `none`): English abstract (only thesis template)
 - `location` (content or `none`): Location of the project
-- `project-partner-logo` (content or `none`): Content for the left cover-page logo (specify an image with e.g. `image("path/to/logo.png")`)
-- `school-logo` (content or `none`): Content for the right cover-page school logo (specify an image with e.g. `image("path/to/logo.png")`)
+- `project-partner-logo` (content or `none`): Content for the left cover-page logo (specify an image with e.g. `image("path/to/logo.png")`). For a diploma thesis, omission shows the example logo; for a report, the logo is only shown when explicitly set. Set to `none` to hide it.
+- `school-logo` (content or `none`): Content for the right cover-page school logo (specify an image with e.g. `image("path/to/logo.png")`). If omitted, the example logo is used; set to `none` to hide it.
 
 ### Options with default values
 
@@ -108,3 +108,5 @@ For the footer, you can set the responsible person per chapter:
 ```typst
 #set-responsible([Max Mustermann])
 ```
+
+Use `#set-responsible(none)` to hide the responsibility entry for the current chapter, even when a default responsible person is configured.
