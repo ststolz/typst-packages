@@ -4,7 +4,7 @@ Professional thesis template for vocational high schools in Austria, following f
 
 The template provides a structured cover page (HAK and Kolleg variants), required front matter pages, indexes, and running header/footer components for school thesis workflows. Necessary headings and examples for images, tables, citations, etc. are included in the `content.typ` file.
 
-This version supports the thesis template and a basic report template. DIN 5008 letter and english version will follow in a future release.
+This version supports the thesis template, a basic report template and a DIN 5008 letter template (form B). An english version will follow in a future release.
 
 ## Usage
 
@@ -64,14 +64,35 @@ Minimalistic example for **report** (see "Configuration" section for all availab
 #lorem(200)
 ```
 
+Minimalistic example for a **letter** (DIN 5008, form B; see "Letter options" for all available options):
+
+```typst
+#import "@preview/bhs-school-bundle:0.3.4": *
+
+#show: letter.with(
+  title: [Betreff des Briefes],
+  recipient: ([Firma Mustermann GmbH], [Frau Susanne Sorglos], [Musterstraße 1], [6460 Imst]),
+  sender: ([Schule Imst], [Schulstraße 2], [6460 Imst]),
+  author: "Max Mustermann",
+  location: "Imst",
+  info: ("Ihr Zeichen": "SO/2026", "Unser Zeichen": "MM/2026"),
+  // school-logo: image("path/to/logo.png"),
+  // project-partner-logo: image("path/to/logo.png"),
+)
+
+Hier beginnt der Brieftext ...
+```
+
 ## Configuration
 
-The template exports two functions:
+The template exports these functions:
 
 - `hak`: HAK/HAS cover page variant
 - `kolleg`: IT-KOLLEG cover page variant
+- `report`: basic report
+- `letter`: DIN 5008 letter (see "Letter options")
 
-Both use the same named parameters and are configured through `#show: ...with(...)`.
+All use the same named parameters where applicable and are configured through `#show: ...with(...)`. An option set to `none` never shows its element or any example content; only an omitted option falls back to the documented default.
 
 ### Options
 
@@ -100,6 +121,22 @@ This options are set by default in the template and can be overridden if needed:
 - `sectionnumbering` (string or `none`): Heading numbering format (default: `1.1.1`)
 - `paper` (string): Paper format (e.g. `a4`) (default: `a4`)
 - `margin` (dictionary): Page margins (default: `(x: 1.25in, y: 1.25in)`)
+
+### Letter options
+
+The letter follows DIN 5008 form B (address field at 45 mm, information block at 125 mm, subject at 98.46 mm, fold and punch marks). It shares `title` (used as subject line), `author` (name below the closing), `location`, `date`, `lang`, `region`, `font`, `fontsize` (default: 11pt), `project-partner-logo` and `school-logo` with the other templates. `project-partner-logo` is shown at the left and `school-logo` at the right of the letterhead; both follow the same rules as for the report (project partner only when explicitly set, school logo falls back to the example).
+
+- `recipient` (array of lines, content or `none`): Recipient address
+- `sender` (array of lines, content or `none`): Return address line above the recipient address
+- `info` (dictionary or `none`): Entries of the information block, e.g. `("Ihr Zeichen": "SO/2026")`; the date is appended automatically (about 6 entries fit)
+- `salutation` (content or `none`): Salutation (default: "Sehr geehrte Damen und Herren,")
+- `closing` (content or `none`): Closing phrase (default: "Mit freundlichen Grüßen")
+- `signature` (content or `none`): Signature shown between closing and `author`, e.g. `image("signature.png", height: 1.5cm)`; space is left free if omitted
+- `enclosures` (array of lines, content or `none`): List of enclosures below the signature
+- `footer-text` (content or `none`): Centered footer line, e.g. address or bank details
+- `fold-marks` (boolean): Show fold and punch marks (default: `true`)
+
+Pages after the first one show the subject and the page number in the header.
 
 ## Chapter Responsibility
 

@@ -5,6 +5,8 @@
 // Exportierte Symbole:
 //   hak            – Template-Funktion für die HAK-Variante
 //   kolleg         – Template-Funktion für die Kolleg-Variante
+//   report         – Template-Funktion für einen Bericht
+//   letter         – Template-Funktion für einen Brief nach DIN 5008 (Form B)
 //   running-header – Kopfzeile mit aktuellem Kapitel/Abschnitt
 //   set-responsible – Verantwortliche Person für Footer umschalten
 // ──────────────────────────────────────────────────────────────────────────────
@@ -82,9 +84,12 @@
   )
 }
 
-// Gemeinsame Seiten-/Textformatierung für Bericht und Diplomarbeit.
-//   front – Inhalt ohne Kopf-/Fußzeile (z. B. Titelseite und Verzeichnisse der Diplomarbeit)
-//   intro – Inhalt, der bereits Kopf-/Fußzeile hat (z. B. Titelseite des Berichts)
+// Gemeinsame Seiten-/Textformatierung für Bericht, Diplomarbeit und Brief.
+//   front      – Inhalt ohne Kopf-/Fußzeile (z. B. Titelseite und Verzeichnisse der Diplomarbeit)
+//   intro      – Inhalt, der bereits Kopf-/Fußzeile hat (z. B. Titelseite des Berichts)
+//   outro      – Inhalt nach dem Dokumenttext (z. B. Grußformel und Unterschrift des Briefs)
+//   footer     – auto: Standard-Fußzeile (Verantwortlicher + Seitenzahl), sonst eigener Inhalt/none
+//   background – Seitenhintergrund (z. B. Faltmarken und Anschriftfeld des Briefs)
 #let _base(
   cols: 1,
   margin: (x: 1.25in, y: 1.25in),
@@ -97,8 +102,11 @@
   responsible-default: none,
   chapter-pagebreak: false,
   header: none,
+  footer: auto,
+  background: none,
   front: none,
   intro: none,
+  outro: none,
   doc,
 ) = {
   show raw.where(lang: "mermaid"): it => mermaid(it.text)
@@ -148,27 +156,32 @@
 
   front
 
+  let default-footer = context [
+    #set text(size: 9pt)
+    #let responsible = _current_responsible(responsible-default)
+    #grid(
+      columns: (1fr, auto),
+      column-gutter: 1em,
+      if responsible-default != none and responsible != none {
+        [
+          Verantwortlich fur den Inhalt: #responsible
+        ]
+      },
+      [Seite #counter(page).display("1/1", both: true)],
+    )
+  ]
+
   set page(
     header: header,
-    footer: context [
-      #set text(size: 9pt)
-      #let responsible = _current_responsible(responsible-default)
-      #grid(
-        columns: (1fr, auto),
-        column-gutter: 1em,
-        if responsible-default != none and responsible != none {
-          [
-            Verantwortlich fur den Inhalt: #responsible
-          ]
-        },
-        [Seite #counter(page).display("1/1", both: true)],
-      )
-    ],
+    footer: if footer == auto { default-footer } else { footer },
+    background: background,
   )
 
   intro
 
   if cols == 1 { doc } else { columns(cols, doc) }
+
+  outro
 }
 
 // ── Interne Template-Funktion ─────────────────────────────────────────────────
@@ -430,6 +443,123 @@
     sectionnumbering: sectionnumbering,
     responsible-default: responsible-default,
     intro: { title-page; kurzfassung },
+    doc,
+  )
+}
+
+// ── Brief nach DIN 5008 (Form B) ─────────────────────────────────────────────
+
+// Array → eine Zeile pro Eintrag, sonst unverändert
+#let _lines(value) = if type(value) == array { value.join(linebreak()) } else { value }
+
+#let letter(
+  title: none,
+  recipient: none,
+  sender: none,
+  author: none,
+  location: none,
+  date: datetime.today().display("[year]-[month]-[day]"),
+  info: none,
+  salutation: [Sehr geehrte Damen und Herren,],
+  closing: [Mit freundlichen Grüßen],
+  signature: none,
+  enclosures: none,
+  footer-text: none,
+  fold-marks: true,
+  lang: "de",
+  region: "AT",
+  font: none,
+  fontsize: 11pt,
+  project-partner-logo: none,
+  school-logo: auto,
+  doc,
+) = {
+  // Absenderzeile (Rücksendeangabe) im Anschriftfeld
+  let return-line = if sender == none { none } else {
+    let text-value = if type(sender) == array { sender.join(", ") } else { sender }
+    text(size: 7.5pt)[#underline(text-value)]
+  }
+
+  // Informationsblock: Einträge aus `info` und zuletzt das Datum
+  let info-entry(key, value) = [#text(size: 7pt, weight: "semibold")[#key] \ #value]
+  let info-entries = if info == none { () } else {
+    info.pairs().map(((key, value)) => info-entry(key, value))
+  }
+  if date != none {
+    let date-line = if location != none [#location, #date] else [#date]
+    info-entries.push(info-entry("Datum", date-line))
+  }
+
+  let background = context {
+    if fold-marks {
+      place(top + left, dy: 105mm, line(length: 5mm, stroke: 0.25pt))
+      place(top + left, dy: 148.5mm, line(length: 8mm, stroke: 0.25pt))
+      place(top + left, dy: 210mm, line(length: 5mm, stroke: 0.25pt))
+    }
+    if here().page() == 1 {
+      place(top + left, dx: 25mm, dy: 10mm, block(width: 165mm, _logo-row(project-partner-logo, school-logo)))
+      place(top + left, dx: 20mm, dy: 47mm, block(width: 85mm, return-line))
+      place(top + left, dx: 20mm, dy: 62.7mm, block(width: 85mm, height: 27.3mm, _lines(recipient)))
+      place(top + left, dx: 125mm, dy: 50mm, block(width: 75mm, {
+        set text(size: 9pt)
+        set par(leading: 0.4em)
+        stack(spacing: 0.6em, ..info-entries)
+      }))
+    }
+  }
+
+  // Folgeseiten: Betreff und Seitenzahl
+  let header = context {
+    if here().page() > 1 {
+      set text(size: 9pt)
+      grid(
+        columns: (1fr, auto),
+        column-gutter: 1em,
+        [#title],
+        [Seite #counter(page).display("1/1", both: true)],
+      )
+    }
+  }
+
+  let footer = if footer-text == none { none } else {
+    set text(size: 8pt)
+    align(center, footer-text)
+  }
+
+  // Der Text beginnt 98,46 mm unter dem Seitenrand (oberer Seitenrand: 25 mm)
+  let intro = {
+    v(73.46mm)
+    if title != none {
+      text(weight: "bold")[#title]
+      v(1em)
+    }
+    salutation
+  }
+
+  let outro = block(breakable: false)[
+    #if closing != none [
+      #v(1em)
+      #closing
+      #if signature != none { signature } else { v(3em) }
+    ]
+    #if author != none [#author]
+    #if enclosures != none [
+      #v(1.5em)
+      #text(size: 9pt)[#text(weight: "semibold")[Anlagen] \ #_lines(enclosures)]
+    ]
+  ]
+
+  _base(
+    margin: (left: 25mm, right: 20mm, top: 25mm, bottom: 25mm),
+    lang: lang,
+    region: region,
+    font: font,
+    fontsize: fontsize,
+    header: header,
+    footer: footer,
+    background: background,
+    intro: intro,
+    outro: outro,
     doc,
   )
 }
