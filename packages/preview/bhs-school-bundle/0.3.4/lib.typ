@@ -71,8 +71,8 @@
   }
 }
 
-#let _partner-logo(value, height: 2.2cm) = _logo(value, "template/typst_media/logos/Logo_Projektpartner.png", height: height)
-#let _school-logo(value, height: 2.2cm) = _logo(value, "template/typst_media/logos/Logo_Schule.png", height: height)
+#let _partner-logo(value, height: 2.2cm) = _logo(value, "template/thesis_template_content/typst_media/logos/Logo_Projektpartner.png", height: height)
+#let _school-logo(value, height: 2.2cm) = _logo(value, "template/thesis_template_content/typst_media/logos/Logo_Schule.png", height: height)
 
 #let _logo-row(project-partner-logo, school-logo) = grid(
   columns: (auto, 1fr),
@@ -214,7 +214,7 @@
 ) = {
   // "hak" im Fließtext → Logo + vollständiger Name
   // show "hak": _ => box[
-  //   #box(image("template/typst_media/logos/Logo_HAK_Imst.png", height: 0.7em))
+  //   #box(image("template/thesis_template_content/typst_media/logos/Logo_HAK_Imst.png", height: 0.7em))
   //   Handelsakademie und Handelsschule Imst
   // ]
 
@@ -384,12 +384,12 @@
   // = Shortcuts
   // "hak" im Fließtext → Logo + vollständiger Name
   // show regex("(?i)\\bhak\\b"): _ => box[
-  //   #box(image("template/typst_media/logos/Logo_HAK_Imst.png", height: 0.7em))
+  //   #box(image("template/thesis_template_content/typst_media/logos/Logo_HAK_Imst.png", height: 0.7em))
   //   Handelsakademie und Handelsschule Imst
   // ]
 
   // show regex("(?i)\\bkol\\b"): _ => box[
-  //   #box(image("template/typst_media/logos/Logo_Kolleg_Imst.png", height: 0.7em))
+  //   #box(image("template/thesis_template_content/typst_media/logos/Logo_Kolleg_Imst.png", height: 0.7em))
   //   IT-KOLLEG IMST
   // ]
 

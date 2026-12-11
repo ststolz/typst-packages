@@ -24,8 +24,8 @@
   //footer-text: [Schule Imst · Schulstraße 2 · 6460 Imst],
   font: "New Computer Modern",
   fontsize: 11pt,
-  school-logo: image("template/typst_media/logos/Logo_Schule.png"),
-  //project-partner-logo: image("template/typst_media/logos/Logo_Projektpartner.png"),
+  school-logo: image("thesis_template_content/typst_media/logos/Logo_Schule.png"),
+  //project-partner-logo: image("thesis_template_content/typst_media/logos/Logo_Projektpartner.png"),
 )
 
 Hier beginnt der Brieftext ...

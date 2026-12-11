@@ -11,7 +11,7 @@
   font: "New Computer Modern",
   fontsize: 12.5pt,
   sectionnumbering: "1.1.1",
-  school-logo: image("template/typst_media/logos/Logo_Schule.png"),
+  school-logo: image("thesis_template_content/typst_media/logos/Logo_Schule.png"),
 )
 
 = Überschrift erste Ordnung
