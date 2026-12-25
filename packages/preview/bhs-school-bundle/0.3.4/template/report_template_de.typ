@@ -1,6 +1,7 @@
 #import "@preview/bhs-school-bundle:0.3.4": *
 
 #show: report.with(
+  lang: "de",
   title: [Der Titel der Arbeit],
   subtitle: [Untertitel der Arbeit],
   //projecttype: [Bericht],

@@ -7,6 +7,8 @@
 //   kolleg         – Template-Funktion für die Kolleg-Variante
 //   report         – Template-Funktion für einen Bericht
 //   letter         – Template-Funktion für einen Brief nach DIN 5008 (Form B)
+//
+// Sprache: Alle Beschriftungen und Standardtexte hängen von `lang` ("de" oder "en") ab.
 //   running-header – Kopfzeile mit aktuellem Kapitel/Abschnitt
 //   set-responsible – Verantwortliche Person für Footer umschalten
 // ──────────────────────────────────────────────────────────────────────────────
@@ -16,7 +18,86 @@
 // = Package imports
 #import "@preview/merman:0.3.0": mermaid
 
-#let running-header(fallback: [Projektarbeit]) = context {
+// ── Übersetzungen ─────────────────────────────────────────────────────────────
+
+#let _strings = (
+  de: (
+    header-fallback: [Projektarbeit],
+    bibliography: [Literaturverzeichnis],
+    page: [Seite],
+    responsible: [Verantwortlich für den Inhalt],
+    projecttype-thesis: [Diplomarbeit],
+    projecttype-report: [Bericht],
+    team-kolleg: [Ausgearbeitet von],
+    supervisors-kolleg: [Betreut durch],
+    team-hak: [Eingereicht von],
+    supervisors-hak: [Eingereicht bei],
+    declaration-title: [Eidesstattliche Erklärung],
+    declaration-text: [Ich erkläre an Eides statt, dass ich die vorliegende Diplomarbeit selbst verfasst und keine anderen als die angeführten Behelfe verwendet habe. Alle Stellen, die wörtlich oder inhaltlich den angegebenen Quellen entnommen wurden, sind als solche kenntlich gemacht. Diese Versicherung umfasst auch verwendete bildliche Darstellungen, Tabellen, Skizzen und Zeichnungen. Etwaig verwendete Behelfe generativer KI-Tools wurden vollständig und wahrheitsgetreu inkl. Produktversion und Prompt ausgewiesen. Ich bin damit einverstanden, dass meine Arbeit öffentlich zugänglich gemacht wird.],
+    acceptance-title: [Abnahmeerklärung],
+    acceptance-text: [Hiermit bestätigt der Auftraggeber, dass das übergebene Produkt dieser Diplomarbeit den dokumentierten Vorgaben entspricht. Des Weiteren verzichtet der Auftraggeber auf unentgeltliche Wartung und Weiterentwicklung des Produktes durch die Projektmitglieder bzw. die Schule.],
+    place-date: [Ort, Datum],
+    signature: [Unterschrift],
+    client: [Auftraggeber],
+    preface-title: [Vorwort],
+    preface-text: [Hinweise, wie das bearbeitete Thema gefunden wurde, sowie Danksagungen für Betreuung und Unterstützung.],
+    summary-title: [Kurzfassung],
+    summary-text: [Kurzbeschreibung von Aufgabenstellung und Problemlösung.],
+    abstract-title: [Abstract],
+    abstract-text: [Englische Version der Kurzfassung.],
+    outline-contents: [Inhaltsverzeichnis],
+    outline-figures: [Abbildungsverzeichnis],
+    outline-tables: [Tabellenverzeichnis],
+    outline-listings: [Quelltextverzeichnis],
+    salutation: [Sehr geehrte Damen und Herren,],
+    closing: [Mit freundlichen Grüßen],
+    enclosures: [Anlagen],
+  ),
+  en: (
+    header-fallback: [Project work],
+    bibliography: [Bibliography],
+    page: [Page],
+    responsible: [Responsible for the content],
+    projecttype-thesis: [Diploma Thesis],
+    projecttype-report: [Report],
+    team-kolleg: [Prepared by],
+    supervisors-kolleg: [Supervised by],
+    team-hak: [Submitted by],
+    supervisors-hak: [Submitted to],
+    declaration-title: [Declaration of Authorship],
+    declaration-text: [I declare under oath that I have written this diploma thesis myself and have not used any aids other than those stated. All passages taken verbatim or in substance from the cited sources are marked as such. This declaration also covers any images, tables, sketches and drawings used. Any aids from generative AI tools have been disclosed completely and truthfully, including product version and prompt. I agree that my work will be made publicly accessible.],
+    acceptance-title: [Acceptance Certificate],
+    acceptance-text: [The client hereby confirms that the delivered product of this diploma thesis meets the documented requirements. Furthermore, the client waives free maintenance and further development of the product by the project members or the school.],
+    place-date: [Place, date],
+    signature: [Signature],
+    client: [Client],
+    preface-title: [Preface],
+    preface-text: [Notes on how the topic was found, as well as acknowledgements for supervision and support.],
+    summary-title: [Summary],
+    summary-text: [Short description of the task and its solution.],
+    abstract-title: [Abstract],
+    abstract-text: [Abstract in a second language.],
+    outline-contents: [Table of Contents],
+    outline-figures: [List of Figures],
+    outline-tables: [List of Tables],
+    outline-listings: [List of Source Code Listings],
+    salutation: [Dear Sir or Madam,],
+    closing: [Yours faithfully,],
+    enclosures: [Enclosures],
+  ),
+)
+
+// Unbekannte Sprachen fallen auf Deutsch zurück
+#let _t(lang) = _strings.at(lang, default: _strings.de)
+
+// auto → Standardregion der Sprache
+#let _region(lang, region) = if region != auto { region } else if lang == "de" { "AT" } else if lang == "en" { "GB" } else { none }
+
+// auto → übersetzter Standardtext
+#let _or(value, default) = if value == auto { default } else { value }
+
+#let running-header(fallback: auto) = context {
+  let fallback = if fallback == auto { _t(text.lang).header-fallback } else { fallback }
   let chapter = none
   let section = none
   let heads = query(selector(heading).before(here()))
@@ -93,7 +174,7 @@
   margin: (x: 1.25in, y: 1.25in),
   paper: "a4",
   lang: "de",
-  region: "AT",
+  region: auto,
   font: none,
   fontsize: 12.5pt,
   sectionnumbering: none,
@@ -133,7 +214,7 @@
   //   set text(lang: lang, region: region, font: font, size: fontsize)
   // }
 
-  set text(lang: lang, region: region, size: fontsize)
+  set text(lang: lang, region: _region(lang, region), size: fontsize)
   set text(font: font) if font != none
 
   set list(spacing: 1em, indent: 0.5em)
@@ -150,7 +231,7 @@
   show figure.where(kind: "listing"): set block(breakable: true)
   show figure.where(kind: image): set figure(placement: auto)
   show figure.where(kind: table): set figure(placement: auto)
-  show bibliography: set bibliography(title: [Literaturverzeichnis])
+  show bibliography: set bibliography(title: _t(lang).bibliography)
 
   front
 
@@ -162,10 +243,10 @@
       column-gutter: 1em,
       if responsible-default != none and responsible != none {
         [
-          Verantwortlich fur den Inhalt: #responsible
+          #_t(lang).responsible: #responsible
         ]
       },
-      [Seite #counter(page).display("1/1", both: true)],
+      [#_t(lang).page #counter(page).display("1/1", both: true)],
     )
   ]
 
@@ -187,7 +268,7 @@
 #let _diplomarbeit(
   title: none,
   subtitle: none,
-  projecttype: "Diplomarbeit",
+  projecttype: auto,
   titlepage-variant: "hak",
   team: none,
   supervisors: none,
@@ -198,16 +279,16 @@
   margin: (x: 1.25in, y: 1.25in),
   paper: "a4",
   lang: "de",
-  region: "AT",
+  region: auto,
   font: none,
   fontsize: 12.5pt,
   sectionnumbering: none,
   responsible-default: [Gabi Sorglos],
-  eidesstattliche-erklaerung-text: [Ich erklare an Eides statt, dass ich die vorliegende Diplomarbeit selbst verfasst und keine anderen als die angefuhrten Behelfe verwendet habe. Alle Stellen, die wortlich oder inhaltlich den angegebenen Quellen entnommen wurden, sind als solche kenntlich gemacht. Diese Versicherung umfasst auch verwendete bildliche Darstellungen, Tabellen, Skizzen und Zeichnungen. Etwaig verwendete Behelfe generativer KI-Tools wurden vollstandig und wahrheitsgetreu inkl. Produktversion und Prompt ausgewiesen. Ich bin damit einverstanden, dass meine Arbeit offentlich zuganglich gemacht wird.],
-  abnahmeerklaerung-text: [Hiermit bestatigt der Auftraggeber, dass das ubergebene Produkt dieser Diplomarbeit den dokumentierten Vorgaben entspricht. Des Weiteren verzichtet der Auftraggeber auf unentgeltliche Wartung und Weiterentwicklung des Produktes durch die Projektmitglieder bzw. die Schule.],
-  vorwort-text: [Hinweise, wie das bearbeitete Thema gefunden wurde, sowie Danksagungen fur Betreuung und Unterstutzung.],
-  kurzfassung-text: [Kurzbeschreibung von Aufgabenstellung und Problemlosung.],
-  abstract-text: [Englische Version der Kurzfassung.],
+  eidesstattliche-erklaerung-text: auto,
+  abnahmeerklaerung-text: auto,
+  vorwort-text: auto,
+  kurzfassung-text: auto,
+  abstract-text: auto,
   project-partner-logo: auto,
   school-logo: auto,
   doc,
@@ -217,6 +298,14 @@
   //   #box(image("template/thesis_template_content/typst_media/logos/Logo_HAK_Imst.png", height: 0.7em))
   //   Handelsakademie und Handelsschule Imst
   // ]
+
+  let t = _t(lang)
+  let projecttype = _or(projecttype, t.projecttype-thesis)
+  let eidesstattliche-erklaerung-text = _or(eidesstattliche-erklaerung-text, t.declaration-text)
+  let abnahmeerklaerung-text = _or(abnahmeerklaerung-text, t.acceptance-text)
+  let vorwort-text = _or(vorwort-text, t.preface-text)
+  let kurzfassung-text = _or(kurzfassung-text, t.summary-text)
+  let abstract-text = _or(abstract-text, t.abstract-text)
 
   // ── Titelseite ──────────────────────────────────────────────────────────────
   let front = if title != none {
@@ -234,20 +323,20 @@
       #if titlepage-variant == "kolleg" [
         #if team != none [
           #v(1.2cm)
-          #text(weight: "semibold")[Ausgearbeitet von]
+          #text(weight: "semibold")[#t.team-kolleg]
           #v(0.3cm)
           #for entry in team [#entry.name#linebreak()]
         ]
         #if supervisors != none [
           #v(0.7cm)
-          #text(weight: "semibold")[Betreut durch]
+          #text(weight: "semibold")[#t.supervisors-kolleg]
           #v(0.3cm)
           #for supervisor in supervisors [#supervisor#linebreak()]
         ]
       ] else [
         #if team != none [
           #v(1.2cm)
-          #text(weight: "semibold")[Eingereicht von]
+          #text(weight: "semibold")[#t.team-hak]
           #v(0.3cm)
           #table(
             columns: (auto, 1fr),
@@ -259,7 +348,7 @@
         ]
         #if supervisors != none [
           #v(0.7cm)
-          #text(weight: "semibold")[Eingereicht bei]
+          #text(weight: "semibold")[#t.supervisors-hak]
           #v(0.3cm)
           #for supervisor in supervisors [#supervisor#linebreak()]
         ]
@@ -278,68 +367,68 @@
 
     // ── Eidesstattliche Erklärung ─────────────────────────────────────────────
     if eidesstattliche-erklaerung-text != none {
-      heading(level: 1, numbering: none, outlined: false)[Eidesstattliche Erklarung]
+      heading(level: 1, numbering: none, outlined: false)[#t.declaration-title]
       eidesstattliche-erklaerung-text
       v(1.2cm)
       grid(
         columns: (1fr, 1fr),
         row-gutter: 1.1cm,
-        [#stack(spacing: 2mm, line(length: 5cm), [Ort, Datum])],
-        [#stack(spacing: 2mm, line(length: 5cm), [Unterschrift])],
-        [#stack(spacing: 2mm, line(length: 5cm), [Unterschrift])],
-        [#stack(spacing: 2mm, line(length: 5cm), [Unterschrift])],
+        [#stack(spacing: 2mm, line(length: 5cm), [#t.place-date])],
+        [#stack(spacing: 2mm, line(length: 5cm), [#t.signature])],
+        [#stack(spacing: 2mm, line(length: 5cm), [#t.signature])],
+        [#stack(spacing: 2mm, line(length: 5cm), [#t.signature])],
       )
       pagebreak()
     }
 
     // ── Abnahmeerklärung ──────────────────────────────────────────────────────
     if abnahmeerklaerung-text != none {
-      heading(level: 1, numbering: none, outlined: false)[Abnahmeerklarung]
+      heading(level: 1, numbering: none, outlined: false)[#t.acceptance-title]
       abnahmeerklaerung-text
       v(1.2cm)
-      [#stack(spacing: 2mm, line(length: 5cm), [Ort, Datum])]
+      [#stack(spacing: 2mm, line(length: 5cm), [#t.place-date])]
       v(1.8cm)
-      [#stack(spacing: 2mm, line(length: 5cm), [Auftraggeber])]
+      [#stack(spacing: 2mm, line(length: 5cm), [#t.client])]
       pagebreak()
     }
 
     // ── Vorwort / Kurzfassung / Abstract ─────────────────────────────────────
     if vorwort-text != none {
-      heading(level: 1, numbering: none, outlined: false)[Vorwort]
+      heading(level: 1, numbering: none, outlined: false)[#t.preface-title]
       vorwort-text
       pagebreak()
     }
 
     if kurzfassung-text != none {
-      heading(level: 1, numbering: none, outlined: false)[Kurzfassung]
+      heading(level: 1, numbering: none, outlined: false)[#t.summary-title]
       kurzfassung-text
       pagebreak()
     }
 
     if abstract-text != none {
-      heading(level: 1, numbering: none, outlined: false)[Abstract]
+      heading(level: 1, numbering: none, outlined: false)[#t.abstract-title]
       abstract-text
       pagebreak()
     }
 
     // ── Verzeichnisse ─────────────────────────────────────────────────────────
-    outline(title: [Inhaltsverzeichnis])
+    outline(title: t.outline-contents)
     pagebreak()
-    outline(title: [Abbildungsverzeichnis], target: figure.where(kind: image))
+    outline(title: t.outline-figures, target: figure.where(kind: image))
     pagebreak()
-    outline(title: [Tabellenverzeichnis], target: figure.where(kind: table))
+    outline(title: t.outline-tables, target: figure.where(kind: table))
     pagebreak()
-    outline(title: [Quelltextverzeichnis], target: figure.where(kind: "listing"))
+    outline(title: t.outline-listings, target: figure.where(kind: "listing"))
     pagebreak()
   }
 
   let abstract-block = if abstract != none {
     block(inset: 2em)[
-      #text(weight: "semibold")[Abstract] #h(1em) #abstract
+      #text(weight: "semibold")[#t.abstract-title] #h(1em) #abstract
     ]
   }
 
-  let header_fallback = if title == none { [Projektarbeit] } else { title }
+  let header_fallback = if title == none { t.header-fallback } else { title }
 
   _base(
     cols: cols,
@@ -361,7 +450,7 @@
 #let report(
   title: none,
   subtitle: none,
-  projecttype: "Bericht",
+  projecttype: auto,
   titlepage-variant: "hak",
   author: none,
   location: none,
@@ -371,7 +460,7 @@
   margin: (x: 1.25in, y: 1.25in),
   paper: "a4",
   lang: "de",
-  region: "AT",
+  region: auto,
   font: none,
   fontsize: 12.5pt,
   sectionnumbering: none,
@@ -380,6 +469,8 @@
   school-logo: auto,
   doc,
 ) = {  
+
+  let projecttype = _or(projecttype, _t(lang).projecttype-report)
 
   // = Shortcuts
   // "hak" im Fließtext → Logo + vollständiger Name
@@ -458,20 +549,24 @@
   location: none,
   date: datetime.today().display("[year]-[month]-[day]"),
   info: none,
-  salutation: [Sehr geehrte Damen und Herren,],
-  closing: [Mit freundlichen Grüßen],
+  salutation: auto,
+  closing: auto,
   signature: none,
   enclosures: none,
   footer-text: none,
   fold-marks: true,
   lang: "de",
-  region: "AT",
+  region: auto,
   font: none,
   fontsize: 11pt,
   project-partner-logo: none,
   school-logo: auto,
   doc,
 ) = {
+  let t = _t(lang)
+  let salutation = _or(salutation, t.salutation)
+  let closing = _or(closing, t.closing)
+
   // Absenderzeile (Rücksendeangabe) über der Anschrift, einzeilig und serifenlos
   let return-line = if sender == none { none } else {
     let text-value = if type(sender) == array { sender.join([ | ]) } else { sender }
@@ -531,7 +626,7 @@
         columns: (1fr, auto),
         column-gutter: 1em,
         [#title],
-        [Seite #counter(page).display("1/1", both: true)],
+        [#t.page #counter(page).display("1/1", both: true)],
       )
     }
   }
@@ -560,7 +655,7 @@
     #if author != none [#author]
     #if enclosures != none [
       #v(1.5em)
-      #text(size: 9pt)[#text(weight: "semibold")[Anlagen] \ #_lines(enclosures)]
+      #text(size: 9pt)[#text(weight: "semibold")[#t.enclosures] \ #_lines(enclosures)]
     ]
   ]
 

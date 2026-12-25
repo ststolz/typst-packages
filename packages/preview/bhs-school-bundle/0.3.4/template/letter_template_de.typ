@@ -1,6 +1,7 @@
 #import "@preview/bhs-school-bundle:0.3.4": *
 
 #show: letter.with(
+  lang: "de",
   title: [Betreff des Briefes],
   recipient: (
     [Firma Mustermann GmbH],

@@ -3,13 +3,14 @@
 // Für Kolleg-Variante: "hak" durch "kolleg" ersetzen
 // Für Bericht siehe README Beispiel
 #show: hak.with(
+  lang: "de",
   title: [Der Titel der Arbeit],
   subtitle: [Untertitel der Arbeit],
   projecttype: [Diplomarbeit],
   team: (
-    (name: [Max Mustermann], responsibility: [Verantwortlich fur IT: HTML, CSS, BWL: Kaufvertrag]),
-    (name: [Susanne Sorglos], responsibility: [Verantwortlich fur IT: HTML, CSS, BWL: Kaufvertrag]),
-    (name: [Otto Normalverbraucher], responsibility: [Verantwortlich fur IT: HTML, CSS, BWL: Kaufvertrag]),
+    (name: [Max Mustermann], responsibility: [Verantwortlich für IT: HTML, CSS, BWL: Kaufvertrag]),
+    (name: [Susanne Sorglos], responsibility: [Verantwortlich für IT: HTML, CSS, BWL: Kaufvertrag]),
+    (name: [Otto Normalverbraucher], responsibility: [Verantwortlich für IT: HTML, CSS, BWL: Kaufvertrag]),
   ),
   responsible-default: "Susanne Sorglos",
   supervisors: (

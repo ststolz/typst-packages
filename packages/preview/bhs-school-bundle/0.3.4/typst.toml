@@ -13,5 +13,5 @@ keywords = ["school","thesis","Diplomarbeit", "HAK", "Kolleg", "Österreich", "V
 
 [template]
 path = "template"
-entrypoint = "main.typ"
+entrypoint = "START_HERE.typ"
 thumbnail = "thumbnail.png"
