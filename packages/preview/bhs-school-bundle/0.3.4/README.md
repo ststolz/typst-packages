@@ -112,56 +112,80 @@ Ready-to-use templates (all included in the project created by `typst init`; `ST
 
 ### Options
 
-- `lang` (string): Language of labels and default texts, `"de"` or `"en"` (default: `"de"`)
-- `region` (string or `none`): Text region (default: depends on `lang`, see "Language")
-- `title` (content): Main title on the cover page
-- `subtitle` (content or `none`): Subtitle on the cover page
-- `team` (array or `none`): Team members with name and responsibility
-- `supervisors` (array or `none`): Supervising teachers
-- `responsible-default` (content or `none`): Default responsible person for the footer if not set per chapter in the content file (only for thesis template)
-- `vorwort-text` (content or `none`): Preface (only thesis template)
-- `kurzfassung-text` (content or `none`): Summary (German "Kurzfassung")
-- `abstract-text` (content or `none`): Abstract in a second language, e.g. the English version of the summary (only thesis template)
-- `location` (content or `none`): Location of the project
-- `project-partner-logo` (content or `none`): Content for the left cover-page logo (specify an image with e.g. `image("path/to/logo.png")`). For a diploma thesis, omission shows the example logo; for a report, the logo is only shown when explicitly set. Set to `none` to hide it.
-- `school-logo` (content or `none`): Content for the right cover-page school logo (specify an image with e.g. `image("path/to/logo.png")`). If omitted, the example logo is used; set to `none` to hide it.
+General rules:
 
-### Options with default values
+- An omitted option uses the default listed below. `none` hides the element completely (no placeholder, no gap).
+- `title`: without a title the thesis has no cover page and no front matter (declarations, preface, summary, abstract, outlines), the report has no title page and the letter has no subject line.
+- `location` and `date` are shown together as "location, date". If only one of them is set, only that one is shown; if both are `none`, the line is hidden.
 
-This options are set by default in the template and can be overridden if needed:
+Options of the thesis (`hak`, `kolleg`) and the report (`report`):
 
-- `date` (content or `none`): Date line on the cover page (default: current date yyyy-mm-dd)
-- `eidesstattliche-erklaerung-text` (content or `none`): Declaration of Authorship (default: formal requirements of HAK/HAS and Kolleg Imst (Austria), in the language set by `lang`)
-- `abnahmeerklaerung-text` (content or `none`): Acceptance Certificate (default: formal requirements of HAK/HAS and Kolleg Imst (Austria), in the language set by `lang`)
-- `projecttype` (content): E.g. diploma thesis (default: "Diplomarbeit"/"Bericht" for `"de"`, "Diploma Thesis"/"Report" for `"en"`)
-- `font` (string or `none`): Document font family (default: typst built-in font)
-- `fontsize` (length): Base font size (default: 12.5pt)
-- `sectionnumbering` (string or `none`): Heading numbering format (default: `1.1.1`)
-- `paper` (string): Paper format (e.g. `a4`) (default: `a4`)
-- `margin` (dictionary): Page margins (default: `(x: 1.25in, y: 1.25in)`)
+| Option | Type | Default thesis | Default report | Description |
+| --- | --- | --- | --- | --- |
+| `lang` | string | `"de"` | `"de"` | Language of labels and default texts, `"de"` or `"en"` (see "Language") |
+| `region` | string or `none` | depends on `lang` | depends on `lang` | Text region (see "Language") |
+| `title` | content | `none` | `none` | Main title (see general rules) |
+| `subtitle` | content or `none` | `none` | `none` | Subtitle on the cover page |
+| `projecttype` | content or `none` | "Diplomarbeit" / "Diploma Thesis" | "Bericht" / "Report" | Document type shown above the title |
+| `author` | content, string or `none` | not available | `none` | Author(s) on the title page |
+| `team` | array or `none` | `none` | not available | Team members as `(name: [..], responsibility: [..])`. `hak` shows name and responsibility (responsibility is optional), `kolleg` shows only the name |
+| `supervisors` | array or `none` | `none` | not available | Supervising teachers |
+| `location` | content or `none` | `none` | `none` | Place shown in front of the date on the cover page |
+| `date` | content or `none` | current date (yyyy-mm-dd) | current date (yyyy-mm-dd) | Date on the cover page |
+| `abstract` | content or `none` | `none` | not available | Short abstract shown directly before the main text |
+| `vorwort-text` | content or `none` | placeholder text | not available | Preface; `none` omits the page |
+| `kurzfassung-text` | content or `none` | placeholder text | `none` | Summary (German "Kurzfassung"); `none` omits the page (thesis) or the text (report) |
+| `abstract-text` | content or `none` | placeholder text | not available | Abstract in a second language, e.g. the English version of the summary; `none` omits the page |
+| `eidesstattliche-erklaerung-text` | content or `none` | formal text of HAK/HAS and Kolleg Imst (Austria), in the language set by `lang` | not available | Declaration of Authorship; `none` omits the page |
+| `abnahmeerklaerung-text` | content or `none` | formal text of HAK/HAS and Kolleg Imst (Austria), in the language set by `lang` | not available | Acceptance Certificate; `none` omits the page |
+| `responsible-default` | content, string or `none` | example name "Gabi Sorglos" | `none` | Default responsible person in the footer (see "Chapter Responsibility") |
+| `project-partner-logo` | content or `none` | example logo | `none` | Left cover-page logo, e.g. `image("path/to/logo.png")` |
+| `school-logo` | content or `none` | example logo | example logo | Right cover-page logo, e.g. `image("path/to/logo.png")` |
+| `font` | string or `none` | `none` (typst built-in font) | `none` (typst built-in font) | Document font family |
+| `fontsize` | length | `12.5pt` | `12.5pt` | Base font size |
+| `sectionnumbering` | string or `none` | `none` (no numbering) | `none` (no numbering) | Heading numbering format, e.g. `"1.1.1"` (set in the provided templates) |
+| `paper` | string | `"a4"` | `"a4"` | Paper format |
+| `margin` | dictionary | `(x: 1.25in, y: 1.25in)` | `(x: 1.25in, y: 1.25in)` | Page margins |
+| `cols` | integer | `1` | `1` | Number of text columns |
+
+The parameter names `vorwort-text`, `kurzfassung-text`, `abstract-text`, `eidesstattliche-erklaerung-text` and `abnahmeerklaerung-text` are German for compatibility. A logo option set to `none` hides the logo; the example logos are only placeholders and should be replaced.
 
 ### Letter options
 
-The letter follows DIN 5008 form B (letterhead above 45 mm, address field at 45 mm, information block at 125 mm, subject at 98.46 mm, fold and punch marks). It shares `title` (used as subject line), `author` (name below the closing), `location`, `date`, `lang`, `region`, `font`, `fontsize` (default: 11pt), `project-partner-logo` and `school-logo` with the other templates. In the letterhead, `project-partner-logo` is shown at the left and `school-logo` at the right above the sender block; both follow the same rules as for the report (project partner only when explicitly set, school logo falls back to the example). `location` and `date` are shown right-aligned below the address field.
+The letter follows DIN 5008 form B (letterhead above 45 mm, address field at 45 mm, information block at 125 mm, subject at 98.46 mm, fold and punch marks). The page layout is fixed, so `paper`, `margin`, `cols`, `sectionnumbering`, `responsible-default` and the thesis-only options are not available. In the letterhead, `project-partner-logo` is shown at the left and `school-logo` at the right above the sender block. `location` and `date` are shown right-aligned below the address field.
 
-- `recipient` (array of lines, content or `none`): Recipient address
-- `sender` (array of lines, content or `none`): Sender address, shown right-aligned in the letterhead below the logo and as a single underlined line (separated by ` | `) above the recipient address (up to 5 lines fit)
-- `info` (dictionary or `none`): Entries of the information block, e.g. `("Your reference": "JD/2026")` (about 4 entries fit above the date)
-- `salutation` (content or `none`): Salutation (default: "Sehr geehrte Damen und Herren," for `"de"`, "Dear Sir or Madam," for `"en"`)
-- `closing` (content or `none`): Closing phrase (default: "Mit freundlichen Grüßen" for `"de"`, "Yours faithfully," for `"en"`)
-- `signature` (content or `none`): Signature shown between closing and `author`, e.g. `image("signature.png", height: 1.5cm)`; space is left free if omitted
-- `enclosures` (array of lines, content or `none`): List of enclosures below the signature
-- `footer-text` (content or `none`): Centered footer line, e.g. address or bank details
-- `fold-marks` (boolean): Show fold and punch marks (default: `true`)
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `lang` | string | `"de"` | Language of labels and default texts, `"de"` or `"en"` |
+| `region` | string or `none` | depends on `lang` | Text region |
+| `title` | content or `none` | `none` | Subject line; repeated in the header of the following pages |
+| `recipient` | array of lines, content or `none` | `none` | Recipient address (up to 5 lines fit) |
+| `sender` | array of lines, content or `none` | `none` | Sender address, shown right-aligned in the letterhead below the logo and as a single underlined line (separated by ` \| `) above the recipient address (up to 5 lines fit) |
+| `author` | content, string or `none` | `none` | Name below the closing |
+| `location` | content or `none` | `none` | Place shown in front of the date |
+| `date` | content or `none` | current date (yyyy-mm-dd) | Date |
+| `info` | dictionary or `none` | `none` | Entries of the information block, e.g. `("Your reference": "JD/2026")` (about 4 entries fit above the date) |
+| `salutation` | content or `none` | "Sehr geehrte Damen und Herren," / "Dear Sir or Madam," | Salutation; `none` omits it |
+| `closing` | content or `none` | "Mit freundlichen Grüßen" / "Yours faithfully," | Closing phrase; `none` omits it |
+| `signature` | content or `none` | `none` (3 lines of free space) | Signature between closing and `author`, e.g. `image("signature.png", height: 1.5cm)`; shown even if `closing` is `none` |
+| `enclosures` | array of lines, content or `none` | `none` | List of enclosures below the signature |
+| `footer-text` | content or `none` | `none` | Centered footer line, e.g. address or bank details |
+| `fold-marks` | boolean | `true` | Show fold and punch marks |
+| `font` | string or `none` | `none` (typst built-in font) | Document font family |
+| `fontsize` | length | `11pt` | Base font size |
+| `project-partner-logo` | content or `none` | `none` | Left letterhead logo |
+| `school-logo` | content or `none` | example logo | Right letterhead logo |
 
 Pages after the first one show the subject and the page number in the header.
 
 ## Chapter Responsibility
 
-For the footer, you can set the responsible person per chapter:
+The footer of the thesis and the report shows "Responsible for the content: ..." (translated according to `lang`) next to the page number. The name comes from `responsible-default`. To set a different person per chapter, place the following directly after the chapter heading:
 
 ```typst
 #set-responsible([John Smith])
 ```
 
-Use `#set-responsible(none)` to hide the responsibility entry for the current chapter, even when a default responsible person is configured.
+- `#set-responsible(none)` hides the responsibility entry from there on, even when a default is configured.
+- If `responsible-default` is `none`, the entry is only shown where `set-responsible` was used.
+- The footer of a page uses the last `set-responsible` call that appears on or before that page.

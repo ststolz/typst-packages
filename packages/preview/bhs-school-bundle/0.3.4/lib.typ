@@ -93,6 +93,15 @@
 // auto → Standardregion der Sprache
 #let _region(lang, region) = if region != auto { region } else if lang == "de" { "AT" } else if lang == "en" { "GB" } else { none }
 
+// Ort und Datum einzeilig: "Ort, Datum", nur Ort, nur Datum oder none
+#let _place-date(location, date) = if location != none and date != none {
+  [#location, #date]
+} else if date != none {
+  [#date]
+} else if location != none {
+  [#location]
+}
+
 // auto → übersetzter Standardtext
 #let _or(value, default) = if value == auto { default } else { value }
 
@@ -136,7 +145,8 @@
 
 #let set-responsible(name) = state(_responsible_key, _responsible_unset).update(_ => name)
 
-#let _current_responsible(default) = context {
+// Muss innerhalb von `context` aufgerufen werden
+#let _current_responsible(default) = {
   let value = state(_responsible_key, _responsible_unset).get()
   if value == _responsible_unset { default } else { value }
 }
@@ -241,7 +251,7 @@
     #grid(
       columns: (1fr, auto),
       column-gutter: 1em,
-      if responsible-default != none and responsible != none {
+      if responsible != none {
         [
           #_t(lang).responsible: #responsible
         ]
@@ -307,13 +317,17 @@
   let kurzfassung-text = _or(kurzfassung-text, t.summary-text)
   let abstract-text = _or(abstract-text, t.abstract-text)
 
+  let place-date = _place-date(location, date)
+
   // ── Titelseite ──────────────────────────────────────────────────────────────
   let front = if title != none {
     align(center)[
       #_logo-row(project-partner-logo, school-logo)
       #v(1.2cm)
-      #text(weight: "semibold", size: 1.05em)[#projecttype]
-      #v(0.5cm)
+      #if projecttype != none [
+        #text(weight: "semibold", size: 1.05em)[#projecttype]
+        #v(0.5cm)
+      ]
       #text(weight: "bold", size: 1.9em)[#title]
       #if subtitle != none [
         #v(0.4cm)
@@ -343,7 +357,7 @@
             align: (left, left),
             inset: 4pt,
             stroke: none,
-            ..team.map(entry => (entry.name, entry.responsibility)).flatten(),
+            ..team.map(entry => (entry.name, entry.at("responsibility", default: []))).flatten(),
           )
         ]
         #if supervisors != none [
@@ -354,12 +368,10 @@
         ]
       ]
 
-      #if date != none [
+      #if place-date != none [
         #v(0.9cm)
 
-        #if location != none [
-          #location,
-        ] #date
+        #place-date
       ]
 
     ]
@@ -484,13 +496,17 @@
   //   IT-KOLLEG IMST
   // ]
 
+  let place-date = _place-date(location, date)
+
   // ── Titelseite ──────────────────────────────────────────────────────────────
   let title-page = if title != none {
     align(left)[
       #_logo-row(project-partner-logo, school-logo)
       #v(0.0cm)
-      #text(weight: "semibold", size: 1.55em)[#projecttype]
-      #v(0.0cm)
+      #if projecttype != none [
+        #text(weight: "semibold", size: 1.55em)[#projecttype]
+        #v(0.0cm)
+      ]
       #text(weight: "bold", size: 1.9em)[#title]
       #if subtitle != none [
         #v(0.0cm)
@@ -501,12 +517,10 @@
           #author
       ]
 
-      #if date != none [
+      #if place-date != none [
         #v(0.0cm)
 
-        #if location != none [
-          #location,
-        ] #date
+        #place-date
       ]
     ]
     
@@ -585,7 +599,7 @@
   let info-entries = if info == none { () } else {
     info.pairs().map(((key, value)) => info-entry(key, value))
   }
-  let date-line = if date == none { none } else if location != none [#location, #date] else [#date]
+  let date-line = _place-date(location, date)
 
   let background = context {
     if fold-marks {
@@ -644,10 +658,11 @@
       v(1em)
     }
     salutation
+    parbreak()
   }
 
   let outro = block(breakable: false)[
-    #if closing != none [
+    #if closing != none or signature != none [
       #v(1em)
       #closing
       #if signature != none { signature } else { v(3em) }
